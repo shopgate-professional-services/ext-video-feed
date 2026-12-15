@@ -1,0 +1,19 @@
+{
+  "videoFeed": {
+    "tab": "Video's",
+    "swipe_hint": "Omhoog vegen: volgende video\nNaar rechts vegen: bewaren\nNaar links vegen: product",
+    "save": "Bewaren",
+    "product": "Product",
+    "saved": "Toegevoegd aan favorieten",
+    "already_saved": "Staat al in uw favorieten",
+    "not_saved": "Toevoegen aan favorieten is niet gelukt",
+    "undo": "Ongedaan maken",
+    "play": "Video afspelen",
+    "pause": "Video pauzeren",
+    "sound_on": "Geluid aanzetten",
+    "sound_off": "Geluid uitzetten",
+    "captions_on": "Ondertiteling tonen",
+    "captions_off": "Ondertiteling verbergen",
+    "sold_out": "Uitverkocht"
+  }
+}

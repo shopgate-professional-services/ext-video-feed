@@ -1,0 +1,19 @@
+{
+  "videoFeed": {
+    "tab": "Vidéos",
+    "swipe_hint": "Glisser vers le haut : vidéo suivante\nGlisser vers la droite : ajouter aux favoris\nGlisser vers la gauche : produit",
+    "save": "Favoris",
+    "product": "Produit",
+    "saved": "Ajouté aux favoris",
+    "already_saved": "Déjà dans les favoris",
+    "not_saved": "L'ajout aux favoris a échoué",
+    "undo": "Annuler",
+    "play": "Lire la vidéo",
+    "pause": "Mettre la vidéo en pause",
+    "sound_on": "Activer le son",
+    "sound_off": "Couper le son",
+    "captions_on": "Afficher les sous-titres",
+    "captions_off": "Masquer les sous-titres",
+    "sold_out": "Épuisé"
+  }
+}

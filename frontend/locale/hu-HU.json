@@ -1,0 +1,19 @@
+{
+  "videoFeed": {
+    "tab": "Videók",
+    "swipe_hint": "Húzás felfelé: következő videó\nHúzás jobbra: hozzáadás a kedvencekhez\nHúzás balra: termék",
+    "save": "Mentés",
+    "product": "Termék",
+    "saved": "Hozzáadva a kedvencekhez",
+    "already_saved": "Már a kedvencek között van",
+    "not_saved": "Nem sikerült a kedvencekhez adni",
+    "undo": "Visszavonás",
+    "play": "Videó lejátszása",
+    "pause": "Videó szüneteltetése",
+    "sound_on": "Hang bekapcsolása",
+    "sound_off": "Hang kikapcsolása",
+    "captions_on": "Feliratok megjelenítése",
+    "captions_off": "Feliratok elrejtése",
+    "sold_out": "Elfogyott"
+  }
+}

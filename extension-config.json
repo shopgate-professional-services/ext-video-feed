@@ -1,0 +1,109 @@
+{
+  "version": "1.0.0-beta.5",
+  "id": "@shopgate-project/video-feed",
+  "components": [
+    {
+      "id": "VideoFeedWidget",
+      "type": "widgets",
+      "path": "frontend/widgets/VideoFeed",
+      "description": "Video feed"
+    },
+    {
+      "id": "VideoFeedSubscribers",
+      "type": "subscribers",
+      "path": "frontend/subscriptions.ts"
+    },
+    {
+      "id": "locale/en-US",
+      "type": "translations",
+      "path": "frontend/locale/en-US.json"
+    },
+    {
+      "id": "locale/de-DE",
+      "type": "translations",
+      "path": "frontend/locale/de-DE.json"
+    },
+    {
+      "id": "locale/fr-FR",
+      "type": "translations",
+      "path": "frontend/locale/fr-FR.json"
+    },
+    {
+      "id": "locale/it-IT",
+      "type": "translations",
+      "path": "frontend/locale/it-IT.json"
+    },
+    {
+      "id": "locale/es-ES",
+      "type": "translations",
+      "path": "frontend/locale/es-ES.json"
+    },
+    {
+      "id": "locale/nl-NL",
+      "type": "translations",
+      "path": "frontend/locale/nl-NL.json"
+    },
+    {
+      "id": "locale/pt-PT",
+      "type": "translations",
+      "path": "frontend/locale/pt-PT.json"
+    },
+    {
+      "id": "locale/pl-PL",
+      "type": "translations",
+      "path": "frontend/locale/pl-PL.json"
+    },
+    {
+      "id": "locale/cs-CZ",
+      "type": "translations",
+      "path": "frontend/locale/cs-CZ.json"
+    },
+    {
+      "id": "locale/hu-HU",
+      "type": "translations",
+      "path": "frontend/locale/hu-HU.json"
+    },
+    {
+      "id": "locale/ro-RO",
+      "type": "translations",
+      "path": "frontend/locale/ro-RO.json"
+    },
+    {
+      "id": "locale/sv-SE",
+      "type": "translations",
+      "path": "frontend/locale/sv-SE.json"
+    },
+    {
+      "id": "locale/fi-FI",
+      "type": "translations",
+      "path": "frontend/locale/fi-FI.json"
+    },
+    {
+      "id": "locale/el-GR",
+      "type": "translations",
+      "path": "frontend/locale/el-GR.json"
+    }
+  ],
+  "configuration": {
+    "tabBarPage": {
+      "type": "admin",
+      "destination": "frontend",
+      "default": "videos",
+      "params": {
+        "type": "text",
+        "label": "Page of the tab \"Videos\"",
+        "description": "Code of the page that contains the video feed, e.g. videos for /page/videos. The tab \"Videos\" of the tab bar opens this page."
+      }
+    },
+    "tabBarLabel": {
+      "type": "admin",
+      "destination": "frontend",
+      "default": null,
+      "params": {
+        "type": "text",
+        "label": "Name of the tab \"Videos\"",
+        "description": "Name of the tab in the tab bar, e.g. Discover or Reels. Without a name the tab is called \"Videos\" in the language of the app."
+      }
+    }
+  }
+}

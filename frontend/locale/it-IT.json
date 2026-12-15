@@ -1,0 +1,19 @@
+{
+  "videoFeed": {
+    "tab": "Video",
+    "swipe_hint": "Scorri verso l'alto: video successivo\nScorri a destra: aggiungi ai favoriti\nScorri a sinistra: prodotto",
+    "save": "Favoriti",
+    "product": "Prodotto",
+    "saved": "Aggiunto ai favoriti",
+    "already_saved": "Già nei favoriti",
+    "not_saved": "Impossibile aggiungere ai favoriti",
+    "undo": "Annulla",
+    "play": "Riproduci video",
+    "pause": "Metti in pausa il video",
+    "sound_on": "Attiva audio",
+    "sound_off": "Disattiva audio",
+    "captions_on": "Mostra sottotitoli",
+    "captions_off": "Nascondi sottotitoli",
+    "sold_out": "Esaurito"
+  }
+}

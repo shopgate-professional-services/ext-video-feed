@@ -1,0 +1,19 @@
+{
+  "videoFeed": {
+    "tab": "Videot",
+    "swipe_hint": "Pyyhkäise ylös: seuraava video\nPyyhkäise oikealle: lisää suosikkeihin\nPyyhkäise vasemmalle: tuote",
+    "save": "Suosikkeihin",
+    "product": "Tuote",
+    "saved": "Lisätty suosikkeihin",
+    "already_saved": "On jo suosikeissa",
+    "not_saved": "Suosikkeihin lisääminen ei onnistunut",
+    "undo": "Kumoa",
+    "play": "Toista video",
+    "pause": "Keskeytä video",
+    "sound_on": "Ota ääni käyttöön",
+    "sound_off": "Mykistä ääni",
+    "captions_on": "Näytä tekstitykset",
+    "captions_off": "Piilota tekstitykset",
+    "sold_out": "Loppuunmyyty"
+  }
+}

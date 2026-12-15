@@ -1,0 +1,25 @@
+import { useMemo } from 'react';
+import { useWidget } from '@shopgate/engage/page/hooks';
+import Feed from './components/Feed';
+import Preview from './components/Preview';
+import type { VideoFeedConfig } from './types';
+
+/**
+ * Widget for an endless feed of full-screen videos with products.
+ * @returns The feed, still images in the page editor, or nothing without a video.
+ */
+const VideoFeed = () => {
+  const { code, config, isPreview } = useWidget<VideoFeedConfig>();
+  const videos = useMemo(
+    () => (config?.videos ?? []).filter(video => !!video?.videoUrl),
+    [config]
+  );
+
+  if (isPreview) {
+    return <Preview videos={config?.videos ?? []} />;
+  }
+
+  return videos.length ? <Feed code={code} videos={videos} /> : null;
+};
+
+export default VideoFeed;

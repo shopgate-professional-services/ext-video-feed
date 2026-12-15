@@ -1,0 +1,19 @@
+{
+  "videoFeed": {
+    "tab": "Filmy",
+    "swipe_hint": "Przesuń w górę: następny film\nPrzesuń w prawo: dodaj do ulubionych\nPrzesuń w lewo: produkt",
+    "save": "Ulubione",
+    "product": "Produkt",
+    "saved": "Dodano do ulubionych",
+    "already_saved": "Już jest w ulubionych",
+    "not_saved": "Nie udało się dodać do ulubionych",
+    "undo": "Cofnij",
+    "play": "Odtwórz film",
+    "pause": "Wstrzymaj film",
+    "sound_on": "Włącz dźwięk",
+    "sound_off": "Wyłącz dźwięk",
+    "captions_on": "Pokaż napisy",
+    "captions_off": "Ukryj napisy",
+    "sold_out": "Wyprzedane"
+  }
+}

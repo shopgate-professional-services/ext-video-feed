@@ -1,0 +1,140 @@
+[
+  {
+    "id": "VideoFeedWidget",
+    "name": {
+      "en-us": "Video feed",
+      "de-de": "Video-Feed"
+    },
+    "description": {
+      "en-us": "Full-screen videos with products to scroll through. Place it as the last widget of a page.",
+      "de-de": "Videos mit Produkten zum Durchscrollen, bildschirmfüllend. Als letztes Widget einer Seite verwenden."
+    },
+    "widgetConfigInputs": [
+      {
+        "code": "videos",
+        "label": {
+          "en-us": "Videos",
+          "de-de": "Videos"
+        },
+        "required": true,
+        "type": "arrayOf",
+        "localizable": false,
+        "description": {
+          "en-us": "",
+          "de-de": ""
+        },
+        "visibilityConditions": null,
+        "typeSpecificSettings": {
+          "validationMaxEntries": 50,
+          "arrayOfWidgetConfigInputGroup": [
+            {
+              "code": "videoUrl",
+              "label": {
+                "en-us": "Video URL (MP4)",
+                "de-de": "Video-URL (MP4)"
+              },
+              "required": true,
+              "type": "text",
+              "localizable": true,
+              "description": {
+                "en-us": "Link to the video file. Links to YouTube, Instagram or TikTok do not work.",
+                "de-de": "Link zur Videodatei. Links zu YouTube, Instagram oder TikTok funktionieren nicht."
+              },
+              "visibilityConditions": null,
+              "typeSpecificSettings": {
+                "validationIsHttpsUrl": true
+              }
+            },
+            {
+              "code": "image",
+              "label": {
+                "en-us": "Preview image",
+                "de-de": "Vorschaubild"
+              },
+              "required": true,
+              "type": "image",
+              "localizable": true,
+              "description": {
+                "en-us": "Shown until the video plays.",
+                "de-de": "Ist zu sehen, bis das Video läuft."
+              },
+              "visibilityConditions": null,
+              "typeSpecificSettings": null
+            },
+            {
+              "code": "products",
+              "label": {
+                "en-us": "Products",
+                "de-de": "Produkte"
+              },
+              "required": true,
+              "type": "products",
+              "localizable": true,
+              "description": {
+                "en-us": "The products shown in the video, up to 5.",
+                "de-de": "Die Produkte aus dem Video, bis zu 5."
+              },
+              "visibilityConditions": null,
+              "typeSpecificSettings": null
+            },
+            {
+              "code": "title",
+              "label": {
+                "en-us": "Title",
+                "de-de": "Titel"
+              },
+              "required": false,
+              "type": "text",
+              "localizable": true,
+              "description": {
+                "en-us": "Shown above the products.",
+                "de-de": "Steht über den Produkten."
+              },
+              "visibilityConditions": null,
+              "typeSpecificSettings": {
+                "validationMaxLength": 80
+              }
+            },
+            {
+              "code": "text",
+              "label": {
+                "en-us": "Text",
+                "de-de": "Text"
+              },
+              "required": false,
+              "type": "text",
+              "localizable": true,
+              "description": {
+                "en-us": "Shown below the title.",
+                "de-de": "Steht unter dem Titel."
+              },
+              "visibilityConditions": null,
+              "typeSpecificSettings": {
+                "validationMaxLength": 160
+              }
+            },
+            {
+              "code": "captionsUrl",
+              "label": {
+                "en-us": "Captions URL (VTT)",
+                "de-de": "Untertitel-URL (VTT)"
+              },
+              "required": false,
+              "type": "text",
+              "localizable": true,
+              "description": {
+                "en-us": "Link to the caption file in the language of this page.",
+                "de-de": "Link zur Untertiteldatei in der Sprache dieser Seite."
+              },
+              "visibilityConditions": null,
+              "typeSpecificSettings": {
+                "validationIsHttpsUrl": true
+              }
+            }
+          ]
+        },
+        "defaultValue": null
+      }
+    ]
+  }
+]
