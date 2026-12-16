@@ -4,7 +4,7 @@ An endless feed of full-screen videos with products for the Shopgate app. Mercha
 
 ## Features
 
-- One swipe up or down moves one video. After the last video the list starts again, unless the setting [`endlessFeed`](#endlessfeed) is off.
+- One swipe up or down moves one video. After the last video the list starts again, unless the widget setting [Endless feed](#widget-settings) is off.
 - Every video can have up to 5 products, shown as cards with their price, a favorites button and a cart button.
 - A swipe to the right saves the product in front, a swipe to the left opens it. Swipes that start at the edge of the screen are left to the system.
 - Videos start muted, a button at the top left turns the sound on. A tap pauses the video.
@@ -24,7 +24,7 @@ An endless feed of full-screen videos with products for the Shopgate app. Mercha
 1. Deploy the extension.
 2. Add the widget "Video feed" to a page:
    - **Own page:** the feed is the only widget of the page.
-   - **End of a page**, such as the start page: the feed is the last widget. Nothing can follow it, since it never ends. Widgets can follow when [`endlessFeed`](#endlessfeed) is off.
+   - **End of a page**, such as the start page: the feed is the last widget. Nothing can follow it, since it never ends. Widgets can follow when the setting [Endless feed](#widget-settings) is off.
 
    Use only one video feed per page.
 3. Optional: add the tab "Videos" to the tab bar in the theme settings. It opens the page from the setting [`tabBarPage`](#tabbarpage), and [`tabBarLabel`](#tabbarlabel) changes its name. The extension never adds the tab by itself.
@@ -32,7 +32,9 @@ An endless feed of full-screen videos with products for the Shopgate app. Mercha
 
 ### Widget settings
 
-The widget has a list of up to 50 videos. The feed shows them in this order.
+The widget has a list of up to 50 videos. The feed shows them in this order. After the last video the list starts again as long as **Endless feed** is on, which is the default. Switched off, the feed ends with the last video, and the widgets below it can be reached.
+
+Settings of a video:
 
 | Setting | Required | Description |
 | --- | --- | --- |
@@ -54,16 +56,6 @@ The extension has no upload. The files have to be on a server or CDN that is rea
 ## Configuration
 
 Changed settings apply after the next deployment.
-
-#### endlessFeed
-
-Type `Boolean`, default `true`. Whether the list of videos starts again after the last one. With `false` the feed ends with the last video, and the widgets below it can be reached. The setting applies to every feed of the app.
-
-```json
-{
-  "endlessFeed": false
-}
-```
 
 #### tabBarPage
 

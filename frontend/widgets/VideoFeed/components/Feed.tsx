@@ -7,7 +7,6 @@ import { INDEX_PATH } from '@shopgate/engage/core/constants';
 import { useAppSelector, useNavigation, useRoute } from '@shopgate/engage/core/hooks';
 import { getRouterStack } from '@shopgate/engage/core/selectors';
 import { makeStyles } from '@shopgate/engage/styles';
-import { IS_ENDLESS, PEEK_HEIGHT } from '../../../constants';
 import { useFeedScroll } from '../hooks/useFeedScroll';
 import { useHeader } from '../hooks/useHeader';
 import Hint from './Hint';
@@ -17,6 +16,8 @@ import type { FeedVideo } from '../types';
 interface FeedProps {
   code: string;
   videos: FeedVideo[];
+  /** Whether the list starts again after the last video. */
+  isEndless: boolean;
 }
 
 /** The choices of the customer, kept while the app runs. */
@@ -49,7 +50,6 @@ const useStyles = makeStyles({ name: 'VideoFeed' })({
   },
   aboveEnd: {
     top: 0,
-    height: `calc(${PEEK_HEIGHT}px + var(--page-content-offset-bottom, 0px))`,
     scrollSnapAlign: 'end',
   },
   below: {
@@ -79,7 +79,7 @@ const useStyles = makeStyles({ name: 'VideoFeed' })({
  * customers scroll.
  * @returns The feed.
  */
-const Feed = ({ code, videos }: FeedProps) => {
+const Feed = ({ code, videos, isEndless }: FeedProps) => {
   const { classes, cx } = useStyles();
   const rootRef = useRef<HTMLDivElement>(null);
   const tabBarSpaceRef = useRef<HTMLDivElement>(null);
@@ -95,12 +95,12 @@ const Feed = ({ code, videos }: FeedProps) => {
   const [showCaptions, setShowCaptions] = useState(preferences.showCaptions);
 
   const {
-    activeIndex, isNear, slideCount, slideHeight, feedTop, belowHeight, tabBarSpace, isBelowWidgets,
-    scrollToWidgetsAbove,
+    activeIndex, isNear, slideCount, slideHeight, feedTop, belowHeight, peekHeight, tabBarSpace,
+    isBelowWidgets, scrollToWidgetsAbove,
   } = useFeedScroll({
     code,
     videoCount: videos.length,
-    isEndless: IS_ENDLESS,
+    isEndless,
     enabled: !!visible,
     rootRef,
     tabBarSpaceRef,
@@ -166,7 +166,7 @@ const Feed = ({ code, videos }: FeedProps) => {
               height: feedTop,
             }}
           />
-          <div className={cx(classes.above, classes.aboveEnd)} />
+          <div className={cx(classes.above, classes.aboveEnd)} style={{ height: peekHeight }} />
         </>
       ) : null}
       {Array.from({ length: slideCount }, (_, index) => {

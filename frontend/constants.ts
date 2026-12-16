@@ -1,7 +1,3 @@
-import extensionConfig from './config.json';
-
-const { endlessFeed } = extensionConfig as { endlessFeed?: boolean | null };
-
 export const EXTENSION_ID = '@shopgate-project/video-feed';
 export const VIDEO_FEED_ACTION = `${EXTENSION_ID}/videos`;
 export const VIDEO_FEED_ICON = `${EXTENSION_ID}/videos`;
@@ -11,6 +7,3 @@ export const MAX_PRODUCTS = 5;
 
 /** How far the first video reaches into the screen below other widgets. */
 export const PEEK_HEIGHT = 72;
-
-/** Only "false" turns it off: the setting is missing until a merchant has saved it. */
-export const IS_ENDLESS = endlessFeed !== false;

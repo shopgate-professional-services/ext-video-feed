@@ -4,10 +4,11 @@ import {
 import { ViewContext } from '@shopgate/engage/components/View';
 import { UIEvents } from '@shopgate/engage/core/events';
 import { useRoute } from '@shopgate/engage/core/hooks';
-import { PEEK_HEIGHT, SCROLL_TO_FIRST_VIDEO } from '../../../constants';
+import { SCROLL_TO_FIRST_VIDEO } from '../../../constants';
 import { getActiveIndex, getSlideCount } from '../../../helpers/getPosition';
 import { getHeightBelow } from '../../../helpers/getHeightBelow';
 import { getOffsetTop } from '../../../helpers/getOffsetTop';
+import { getPeekHeight } from '../../../helpers/getPeekHeight';
 import { hasVisibleWidgetsAbove, hasWidgetsAbove } from '../../../helpers/widgetsAbove';
 import { useTabBarSettings } from './useTabBarSettings';
 
@@ -48,6 +49,7 @@ export const useFeedScroll = (params: FeedScrollParams) => {
     slideHeight: 0,
     feedTop: 0,
     belowHeight: 0,
+    peekHeight: 0,
     tabBarSpace: 0,
     isBelowWidgets: false,
   });
@@ -83,14 +85,14 @@ export const useFeedScroll = (params: FeedScrollParams) => {
 
   const scrollToWidgetsAbove = useCallback(() => {
     const scroller = getScroller();
-    const tabBarSpace = tabBarSpaceRef.current?.offsetHeight ?? 0;
+    const { feedTop, peekHeight } = sizeRef.current;
 
     scroller?.scrollTo({
-      top: sizeRef.current.feedTop + PEEK_HEIGHT + tabBarSpace - scroller.clientHeight,
+      top: feedTop + peekHeight - scroller.clientHeight,
       // From later videos the way back would rush through all the others.
       behavior: activeIndexRef.current > 0 ? 'auto' : 'smooth',
     });
-  }, [getScroller, tabBarSpaceRef]);
+  }, [getScroller]);
 
   const measure = useCallback(() => {
     const scroller = getScroller();
@@ -106,6 +108,7 @@ export const useFeedScroll = (params: FeedScrollParams) => {
       slideHeight: height - (isBehindTabBar ? 0 : tabBarSpace),
       feedTop: getOffsetTop(root, scroller),
       belowHeight: isEndless ? 0 : getHeightBelow(root),
+      peekHeight: getPeekHeight(tabBarSpace),
       tabBarSpace: isBehindTabBar ? tabBarSpace : 0,
       isBelowWidgets: hasVisibleWidgetsAbove(root),
     };
@@ -114,6 +117,7 @@ export const useFeedScroll = (params: FeedScrollParams) => {
     if (
       isMoved
       || next.belowHeight !== last.belowHeight
+      || next.peekHeight !== last.peekHeight
       || next.tabBarSpace !== last.tabBarSpace
       || next.isBelowWidgets !== last.isBelowWidgets
     ) {

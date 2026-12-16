@@ -19,7 +19,9 @@ const VideoFeed = () => {
     return <Preview videos={config?.videos ?? []} />;
   }
 
-  return videos.length ? <Feed code={code} videos={videos} /> : null;
+  return videos.length ? (
+    <Feed code={code} videos={videos} isEndless={config?.isEndless !== false} />
+  ) : null;
 };
 
 export default VideoFeed;

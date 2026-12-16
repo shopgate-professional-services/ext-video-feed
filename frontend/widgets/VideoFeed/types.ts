@@ -15,6 +15,8 @@ export interface FeedVideo {
 
 export interface VideoFeedConfig {
   videos?: FeedVideo[];
+  /** Whether the list starts again after the last video. Missing in widgets saved without it. */
+  isEndless?: boolean | null;
 }
 
 /** The product data the feed reads itself. The components of the PWA get the whole product. */

@@ -40,8 +40,8 @@ the content `{}`.
 
 ## Repository Structure
 
-- `extension-config.json`: manifest, components and the settings `endlessFeed`,
-  `tabBarPage` and `tabBarLabel`.
+- `extension-config.json`: manifest, components and the settings `tabBarPage` and
+  `tabBarLabel`.
 - `widget-config-definitions.json`: the form of the widget in the page editor. Its ids are the ids
   of the `widgets` components, its codes are the keys the widget reads from `useWidget().config`.
 - `frontend/widgets/VideoFeed`: the widget.
@@ -62,6 +62,11 @@ the content `{}`.
   sets there, and on `#AppHeader`, is removed when the page leaves the screen.
 - Snapping is only on close to the feed. With snapping on the whole page, browsers jump to the first
   video while the widgets above are still loading.
+- The points where the page snaps must not depend on whether the tab bar is hidden on scroll
+  (`helpers/getPeekHeight.ts`). Otherwise snapping scrolls the page, which shows or hides the tab bar
+  again, without an end. The one exception is the end of the page below low widgets: it moves with the
+  tab bar, but the PWA ignores scrolling up close to the end.
+- From PWA 7.36 the tab bar can stand at the side of the screen.
 - Widgets above the feed can end between two pixels, while iOS only scrolls to whole ones. The first
   video then leaves a thin line of the page free, which the shadow of the feed covers.
 - On iOS the content of the page is higher than its container, so heights are measured at

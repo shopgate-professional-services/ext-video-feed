@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0-beta.6",
+  "version": "1.0.0-beta.7",
   "id": "@shopgate-project/video-feed",
   "components": [
     {
@@ -85,16 +85,6 @@
     }
   ],
   "configuration": {
-    "endlessFeed": {
-      "type": "admin",
-      "destination": "frontend",
-      "default": true,
-      "params": {
-        "type": "checkbox",
-        "label": "Endless feed",
-        "description": "The list of videos starts again after the last one. Switched off, the feed ends with the last video and other widgets can follow."
-      }
-    },
     "tabBarPage": {
       "type": "admin",
       "destination": "frontend",

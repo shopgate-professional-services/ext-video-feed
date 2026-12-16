@@ -52,12 +52,13 @@ const renderFeed = (route: object, isBelowWidgets = false, activeIndex = 0) => {
     slideHeight: 700,
     feedTop: 0,
     belowHeight: 0,
+    peekHeight: 121,
     tabBarSpace: 0,
     isBelowWidgets,
     scrollToWidgetsAbove: mockScrollToWidgetsAbove,
   });
 
-  render(<Feed code="w1" videos={[{ videoUrl: 'https://example.com/a.mp4' }]} />);
+  render(<Feed code="w1" videos={[{ videoUrl: 'https://example.com/a.mp4' }]} isEndless />);
 };
 
 describe('<Feed /> close button', () => {
