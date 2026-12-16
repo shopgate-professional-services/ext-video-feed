@@ -1,56 +1,70 @@
 import { makeStyles } from '@shopgate/engage/styles';
+import Slide from './Slide';
 import type { FeedVideo } from '../types';
 
 interface PreviewProps {
   videos: FeedVideo[];
 }
 
-const useStyles = makeStyles({ name: 'VideoFeedPreview' })(theme => ({
+const useStyles = makeStyles({ name: 'VideoFeedPreview' })({
   slide: {
     position: 'relative',
-    display: 'flex',
-    flexDirection: 'column',
-    justifyContent: 'flex-end',
-    aspectRatio: '9 / 16',
-    padding: theme.spacing(2),
-    background: '#111 center / cover',
-    color: '#fff',
+    // The page editor shows the header all the time, so one video fills the space below it.
+    height: 'calc(100vh - var(--app-bar-height, 0px) - var(--page-content-offset-bottom, 0px))',
+    overflow: 'hidden',
+    background: '#111',
+    // A click selects the widget in the page editor instead of using the buttons of the feed.
+    '&::after': {
+      content: '""',
+      position: 'absolute',
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0,
+      zIndex: 1,
+    },
   },
-  title: {
-    fontSize: 18,
-    lineHeight: 1.3,
-    fontWeight: theme.typography.fontWeightMedium,
-  },
-  text: {
-    marginTop: theme.spacing(0.5),
-    fontSize: 14,
-    lineHeight: 1.4,
-  },
-}));
+});
+
+/** Nothing happens in the preview. */
+const noop = () => undefined;
 
 /**
- * Shows every video once as a still image, for the page editor.
- * @returns The still images.
+ * Shows every video once as customers see it, with its preview image instead of the video, for the
+ * page editor.
+ * @returns The videos.
  */
 const Preview = ({ videos }: PreviewProps) => {
   const { classes, cx } = useStyles();
 
   return (
-    <>
-      {videos.map(({ image, title, text }, index) => (
+    <div className="video-feed">
+      {videos.map((video, index) => (
         <div
           // eslint-disable-next-line react/no-array-index-key
           key={index}
-          className={cx(classes.slide, 'video-feed__preview')}
-          style={image?.url ? {
-            backgroundImage: `linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent 50%), url("${image.url}")`,
-          } : undefined}
+          className={cx(classes.slide, 'video-feed__slide', 'video-feed__preview')}
         >
-          {title ? <div className={classes.title}>{title}</div> : null}
-          {text ? <div className={classes.text}>{text}</div> : null}
+          <Slide
+            video={video}
+            index={index}
+            videoIndex={index}
+            placement="page"
+            isActive={false}
+            isNext={false}
+            isVisible={false}
+            isCovered={false}
+            isMuted
+            showCaptions
+            onToggleSound={noop}
+            onSoundBlocked={noop}
+            onFailed={noop}
+            onToggleCaptions={noop}
+            onClose={noop}
+          />
         </div>
       ))}
-    </>
+    </div>
   );
 };
 

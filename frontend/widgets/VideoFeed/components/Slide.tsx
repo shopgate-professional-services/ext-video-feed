@@ -19,6 +19,7 @@ import { getProductRoute } from '@shopgate/engage/product';
 import { keyframes, makeStyles } from '@shopgate/engage/styles';
 import { showMessage } from '../../../helpers/showMessage';
 import CaptionsIcon from '../../../icons/CaptionsIcon';
+import CloseIcon from '../../../icons/CloseIcon';
 import PlayIcon from '../../../icons/PlayIcon';
 import SoundIcon from '../../../icons/SoundIcon';
 import { session, type ActiveVideo } from '../../../tracking/session';
@@ -33,7 +34,7 @@ import type { FeedProduct, FeedVideo, SwipeDirection } from '../types';
 
 interface SlideProps {
   video: FeedVideo;
-  /** Number of the slide in the endless feed. */
+  /** Number of the slide in the feed, it goes on when the list starts again. */
   index: number;
   /** Number of the video in the configured list. */
   videoIndex: number;
@@ -50,6 +51,8 @@ interface SlideProps {
   onSoundBlocked: () => void;
   onFailed: () => void;
   onToggleCaptions: () => void;
+  /** Leaves the feed, missing when there is nowhere to go. */
+  onClose?: () => void;
 }
 
 const SCRIM_HEIGHT = 64;
@@ -133,8 +136,14 @@ const useStyles = makeStyles({ name: 'VideoFeedSlide' })(theme => ({
   controls: {
     position: 'absolute',
     top: `calc(${theme.layout.safeArea.top} + ${theme.spacing(1)}px)`,
-    right: theme.spacing(0.75),
+    left: theme.spacing(0.75),
     display: 'flex',
+  },
+  close: {
+    position: 'absolute',
+    top: `calc(${theme.layout.safeArea.top} + ${theme.spacing(1)}px)`,
+    right: theme.spacing(0.75),
+    animation: `${fadeIn} 200ms`,
   },
   control: {
     display: 'grid',
@@ -260,6 +269,7 @@ const Slide = ({
   onSoundBlocked,
   onFailed,
   onToggleCaptions,
+  onClose,
 }: SlideProps) => {
   const { classes, cx } = useStyles();
   const dispatch = useDispatch() as unknown as (action: unknown) => unknown;
@@ -424,7 +434,15 @@ const Slide = ({
         {i18n.text('videoFeed.product')}
       </div>
       <div className={cx(classes.controls, 'video-feed__controls')}>
-        {cues.length ? (
+        <button
+          type="button"
+          className={classes.control}
+          aria-label={i18n.text(isMuted ? 'videoFeed.sound_on' : 'videoFeed.sound_off')}
+          onClick={onToggleSound}
+        >
+          <SoundIcon muted={isMuted} />
+        </button>
+        {cues.length || (widget.isPreview && captionsUrl) ? (
           <button
             type="button"
             className={classes.control}
@@ -435,15 +453,17 @@ const Slide = ({
             <CaptionsIcon isOff={!showCaptions} />
           </button>
         ) : null}
+      </div>
+      {onClose ? (
         <button
           type="button"
-          className={classes.control}
-          aria-label={i18n.text(isMuted ? 'videoFeed.sound_on' : 'videoFeed.sound_off')}
-          onClick={onToggleSound}
+          className={cx(classes.control, classes.close, 'video-feed__close')}
+          aria-label={i18n.text('videoFeed.close')}
+          onClick={() => onClose()}
         >
-          <SoundIcon muted={isMuted} />
+          <CloseIcon />
         </button>
-      </div>
+      ) : null}
       <div className={cx(classes.content, 'video-feed__content')}>
         {showCaptions && caption ? (
           <p className={cx(classes.captions, 'video-feed__captions')}>{caption}</p>

@@ -5,8 +5,8 @@ import Preview from './components/Preview';
 import type { VideoFeedConfig } from './types';
 
 /**
- * Widget for an endless feed of full-screen videos with products.
- * @returns The feed, still images in the page editor, or nothing without a video.
+ * Widget for a feed of full-screen videos with products.
+ * @returns The feed, videos that stand still in the page editor, or nothing without a video.
  */
 const VideoFeed = () => {
   const { code, config, isPreview } = useWidget<VideoFeedConfig>();

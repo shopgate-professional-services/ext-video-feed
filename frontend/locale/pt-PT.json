@@ -10,6 +10,7 @@
     "undo": "Desfazer",
     "play": "Reproduzir vídeo",
     "pause": "Colocar vídeo em pausa",
+    "close": "Fechar os vídeos",
     "sound_on": "Ativar som",
     "sound_off": "Desativar som",
     "captions_on": "Mostrar legendas",

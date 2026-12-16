@@ -10,6 +10,7 @@
     "undo": "Undo",
     "play": "Play video",
     "pause": "Pause video",
+    "close": "Close videos",
     "sound_on": "Turn sound on",
     "sound_off": "Turn sound off",
     "captions_on": "Show captions",

@@ -40,7 +40,8 @@ the content `{}`.
 
 ## Repository Structure
 
-- `extension-config.json`: manifest, components and the settings `tabBarPage` and `tabBarLabel`.
+- `extension-config.json`: manifest, components and the settings `endlessFeed`,
+  `tabBarPage` and `tabBarLabel`.
 - `widget-config-definitions.json`: the form of the widget in the page editor. Its ids are the ids
   of the `widgets` components, its codes are the keys the widget reads from `useWidget().config`.
 - `frontend/widgets/VideoFeed`: the widget.
@@ -50,7 +51,9 @@ the content `{}`.
     extension never changes the tab bar itself.
   - `hooks/useMessagePosition.ts`: places the messages of the app above the texts of the video.
   - `hooks/useHorizontalSwipe.ts`: the swipes to the left and right.
-  - `components/Feed.tsx`: the endless list. Only the video on screen and its neighbours have content.
+  - `components/Feed.tsx`: the list, endless or not. Only the video on screen and its neighbours have
+    content.
+  - `components/Preview.tsx`: the page editor. It shows the real slides, but none of them is active.
 - `frontend/tracking`: the events. `session.ts` shares the video on screen with `subscriptions.ts`.
 
 ## Pitfalls
@@ -59,10 +62,16 @@ the content `{}`.
   sets there, and on `#AppHeader`, is removed when the page leaves the screen.
 - Snapping is only on close to the feed. With snapping on the whole page, browsers jump to the first
   video while the widgets above are still loading.
+- Widgets above the feed can end between two pixels, while iOS only scrolls to whole ones. The first
+  video then leaves a thin line of the page free, which the shadow of the feed covers.
+- On iOS the content of the page is higher than its container, so heights are measured at
+  `.engage__widgets`.
 - The PWA restores the scroll position of a page in an animation frame after mounting. The feed
   restores its video in a frame after that.
 - The PWA moves widgets 40 px while they fade in. The feed switches that off for its container,
   otherwise WebKit snaps to the moved position and the first video stays off by 40 px.
+- The tab bar opens the page with `isFromTabBar` in the state of the route. Without widgets above,
+  the feed then shows no close button.
 - Cart and favorites are tracked through the streams of the PWA, so every button that adds a product
   of the video counts, including the sheet to pick a variant.
 - Don't name event parameters `item_id` or `item_name`. Google Analytics reserves these names and allows

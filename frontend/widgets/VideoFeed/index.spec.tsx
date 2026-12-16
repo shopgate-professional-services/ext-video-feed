@@ -8,6 +8,12 @@ jest.mock('./components/Feed', () => ({
   __esModule: true,
   default: ({ videos }: { videos: object[] }) => <div>{`feed with ${videos.length} videos`}</div>,
 }));
+jest.mock('./components/Slide', () => ({
+  __esModule: true,
+  default: ({ video, isActive }: { video: { title: string }; isActive: boolean }) => (
+    <div>{`${video.title} ${isActive ? 'plays' : 'stands still'}`}</div>
+  ),
+}));
 
 /**
  * Renders the widget.
@@ -37,10 +43,10 @@ describe('<VideoFeed />', () => {
     expect(renderWidget(undefined).container).toBeEmptyDOMElement();
   });
 
-  it('shows every video once as a still image in the page editor', () => {
+  it('shows every video once without playing it in the page editor', () => {
     renderWidget([{ title: 'First' }, { title: 'Second' }], true);
 
-    expect(screen.getByText('First')).toBeInTheDocument();
-    expect(screen.getByText('Second')).toBeInTheDocument();
+    expect(screen.getByText('First stands still')).toBeInTheDocument();
+    expect(screen.getByText('Second stands still')).toBeInTheDocument();
   });
 });

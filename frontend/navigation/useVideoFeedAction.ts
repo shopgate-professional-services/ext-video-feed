@@ -21,7 +21,10 @@ export const useVideoFeedAction: NavigationActionHook = () => {
       return;
     }
 
-    push({ pathname: VIDEO_FEED_PATH });
+    push({
+      pathname: VIDEO_FEED_PATH,
+      state: { isFromTabBar: true },
+    });
   }, [isActive, push]);
 
   return {

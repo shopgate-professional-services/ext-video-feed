@@ -4,8 +4,9 @@ import {
 import { ViewContext } from '@shopgate/engage/components/View';
 import { UIEvents } from '@shopgate/engage/core/events';
 import { useRoute } from '@shopgate/engage/core/hooks';
-import { SCROLL_TO_FIRST_VIDEO } from '../../../constants';
+import { PEEK_HEIGHT, SCROLL_TO_FIRST_VIDEO } from '../../../constants';
 import { getActiveIndex, getSlideCount } from '../../../helpers/getPosition';
+import { getHeightBelow } from '../../../helpers/getHeightBelow';
 import { getOffsetTop } from '../../../helpers/getOffsetTop';
 import { hasVisibleWidgetsAbove, hasWidgetsAbove } from '../../../helpers/widgetsAbove';
 import { useTabBarSettings } from './useTabBarSettings';
@@ -18,6 +19,8 @@ interface FeedScrollParams {
   /** Remembers the position of the feed while the app runs. */
   code: string;
   videoCount: number;
+  /** Whether the list starts again after the last video. */
+  isEndless: boolean;
   enabled: boolean;
   rootRef: RefObject<HTMLDivElement>;
   /** Element as high as the space that the tab bar covers. */
@@ -30,11 +33,11 @@ const positions = new Map<string, number>();
 /**
  * Makes the page snap from video to video and reports the video on screen.
  * @param params The parameters of the feed.
- * @returns The video on screen and the measurements of the feed.
+ * @returns The video on screen, the measurements of the feed and the way back to the widgets above.
  */
 export const useFeedScroll = (params: FeedScrollParams) => {
   const {
-    code, videoCount, enabled, rootRef, tabBarSpaceRef,
+    code, videoCount, isEndless, enabled, rootRef, tabBarSpaceRef,
   } = params;
   const { contentRef } = useContext(ViewContext) as unknown as ViewContextValue;
   const { state: routeState } = useRoute() as { state?: { scrollTop?: number } };
@@ -44,6 +47,7 @@ export const useFeedScroll = (params: FeedScrollParams) => {
   const [size, setSize] = useState({
     slideHeight: 0,
     feedTop: 0,
+    belowHeight: 0,
     tabBarSpace: 0,
     isBelowWidgets: false,
   });
@@ -77,6 +81,17 @@ export const useFeedScroll = (params: FeedScrollParams) => {
     }
   }, [getScroller]);
 
+  const scrollToWidgetsAbove = useCallback(() => {
+    const scroller = getScroller();
+    const tabBarSpace = tabBarSpaceRef.current?.offsetHeight ?? 0;
+
+    scroller?.scrollTo({
+      top: sizeRef.current.feedTop + PEEK_HEIGHT + tabBarSpace - scroller.clientHeight,
+      // From later videos the way back would rush through all the others.
+      behavior: activeIndexRef.current > 0 ? 'auto' : 'smooth',
+    });
+  }, [getScroller, tabBarSpaceRef]);
+
   const measure = useCallback(() => {
     const scroller = getScroller();
     const root = rootRef.current;
@@ -90,6 +105,7 @@ export const useFeedScroll = (params: FeedScrollParams) => {
     const next = {
       slideHeight: height - (isBehindTabBar ? 0 : tabBarSpace),
       feedTop: getOffsetTop(root, scroller),
+      belowHeight: isEndless ? 0 : getHeightBelow(root),
       tabBarSpace: isBehindTabBar ? tabBarSpace : 0,
       isBelowWidgets: hasVisibleWidgetsAbove(root),
     };
@@ -97,6 +113,7 @@ export const useFeedScroll = (params: FeedScrollParams) => {
 
     if (
       isMoved
+      || next.belowHeight !== last.belowHeight
       || next.tabBarSpace !== last.tabBarSpace
       || next.isBelowWidgets !== last.isBelowWidgets
     ) {
@@ -104,25 +121,34 @@ export const useFeedScroll = (params: FeedScrollParams) => {
       setSize(next);
     }
 
-    if (isMoved && last.slideHeight && scroller.scrollTop > 0 && activeIndexRef.current >= 0) {
+    const isVideoOnScreen = activeIndexRef.current >= 0
+      && (isEndless || activeIndexRef.current < videoCount);
+
+    if (isMoved && last.slideHeight && scroller.scrollTop > 0 && isVideoOnScreen) {
       shouldAlignRef.current = true;
       setAlignmentCount(count => count + 1);
     }
-  }, [contentRef, getScroller, isBehindTabBar, rootRef, tabBarSpaceRef]);
+  }, [contentRef, getScroller, isBehindTabBar, isEndless, rootRef, tabBarSpaceRef, videoCount]);
 
   const track = useCallback(() => {
     const scroller = getScroller();
 
     if (!scroller || shouldAlignRef.current) return;
 
-    const { feedTop, slideHeight, isBelowWidgets } = sizeRef.current;
+    const {
+      feedTop, slideHeight, belowHeight, isBelowWidgets,
+    } = sizeRef.current;
     const isAtPageTop = scroller.scrollTop <= 0;
+    // Low widgets below the feed can't push the last video out of the screen.
+    const isAtPageEnd = belowHeight > 0
+      && scroller.scrollTop >= scroller.scrollHeight - scroller.clientHeight - 1;
     const canSnap = !isAtPageTop || !hasWidgetsAbove(rootRef.current);
-    const index = isAtPageTop && isBelowWidgets ? -1 : getActiveIndex({
+    const position = isAtPageTop && isBelowWidgets ? -1 : getActiveIndex({
       scrollTop: scroller.scrollTop,
       feedTop,
       slideHeight,
     });
+    const index = isAtPageEnd ? Math.max(position, videoCount) : position;
 
     const isFeedNear = slideHeight > 0 && scroller.scrollTop > feedTop - slideHeight * 2;
 
@@ -181,7 +207,9 @@ export const useFeedScroll = (params: FeedScrollParams) => {
     const { current: lastIndex } = lastIndexRef;
     const isBack = !hasWidgetsAbove(rootRef.current) || !!routeState?.scrollTop;
 
-    if (!isBack || lastIndex < 0) {
+    const wasVideoOnScreen = lastIndex >= 0 && (isEndless || lastIndex < videoCount);
+
+    if (!isBack || !wasVideoOnScreen) {
       isRestoredRef.current = true;
       positions.set(code, activeIndexRef.current);
       return undefined;
@@ -204,7 +232,8 @@ export const useFeedScroll = (params: FeedScrollParams) => {
   return {
     activeIndex,
     isNear,
-    slideCount,
+    slideCount: isEndless ? slideCount : videoCount,
+    scrollToWidgetsAbove,
     ...size,
   };
 };

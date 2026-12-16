@@ -4,10 +4,11 @@ An endless feed of full-screen videos with products for the Shopgate app. Mercha
 
 ## Features
 
-- One swipe up or down moves one video. After the last video the list starts again.
+- One swipe up or down moves one video. After the last video the list starts again, unless the setting [`endlessFeed`](#endlessfeed) is off.
 - Every video can have up to 5 products, shown as cards with their price, a favorites button and a cart button.
 - A swipe to the right saves the product in front, a swipe to the left opens it. Swipes that start at the edge of the screen are left to the system.
-- Videos start muted, a button turns the sound on. A tap pauses the video.
+- Videos start muted, a button at the top left turns the sound on. A tap pauses the video.
+- A close button at the top right leaves the feed: it leads to the widgets above the feed or, on a page of its own, to the page before. On a page of its own it is missing when the tab bar opened the page.
 - Optional title, text and captions per video.
 - Optional tab "Videos" for the tab bar.
 - Events for Google Analytics 4, see [Google Analytics](#google-analytics).
@@ -23,7 +24,9 @@ An endless feed of full-screen videos with products for the Shopgate app. Mercha
 1. Deploy the extension.
 2. Add the widget "Video feed" to a page:
    - **Own page:** the feed is the only widget of the page.
-   - **End of a page**, such as the start page: the feed is the last widget. Nothing can follow it, since it never ends.
+   - **End of a page**, such as the start page: the feed is the last widget. Nothing can follow it, since it never ends. Widgets can follow when [`endlessFeed`](#endlessfeed) is off.
+
+   Use only one video feed per page.
 3. Optional: add the tab "Videos" to the tab bar in the theme settings. It opens the page from the setting [`tabBarPage`](#tabbarpage), and [`tabBarLabel`](#tabbarlabel) changes its name. The extension never adds the tab by itself.
 4. Optional: create the custom definitions in Google Analytics, see [Google Analytics](#google-analytics).
 
@@ -51,6 +54,16 @@ The extension has no upload. The files have to be on a server or CDN that is rea
 ## Configuration
 
 Changed settings apply after the next deployment.
+
+#### endlessFeed
+
+Type `Boolean`, default `true`. Whether the list of videos starts again after the last one. With `false` the feed ends with the last video, and the widgets below it can be reached. The setting applies to every feed of the app.
+
+```json
+{
+  "endlessFeed": false
+}
+```
 
 #### tabBarPage
 
@@ -155,7 +168,7 @@ More in the help of Google: [custom dimensions](https://support.google.com/analy
 
 ## Styling
 
-Classes for custom CSS: `video-feed`, `video-feed__slide`, `video-feed__content`, `video-feed__title`, `video-feed__text`, `video-feed__captions`, `video-feed__products`, `video-feed__product`, `video-feed__product-name`, `video-feed__product-price`, `video-feed__controls`, `video-feed__progress`, `video-feed__hint`.
+Classes for custom CSS: `video-feed`, `video-feed__slide`, `video-feed__content`, `video-feed__title`, `video-feed__text`, `video-feed__captions`, `video-feed__products`, `video-feed__product`, `video-feed__product-name`, `video-feed__product-price`, `video-feed__controls`, `video-feed__close`, `video-feed__progress`, `video-feed__hint`.
 
 ## Changelog
 

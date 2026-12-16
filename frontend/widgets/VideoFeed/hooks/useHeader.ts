@@ -25,6 +25,8 @@ interface HeaderParams {
   isVideoOnScreen: boolean;
   /** Whether customers see other widgets before the feed. */
   isBelowWidgets: boolean;
+  /** Whether customers have left the feed at its end. */
+  isPastFeed: boolean;
 }
 
 /**
@@ -35,7 +37,7 @@ interface HeaderParams {
  */
 export const useHeader = (params: HeaderParams) => {
   const {
-    rootRef, enabled, isVideoOnScreen, isBelowWidgets,
+    rootRef, enabled, isVideoOnScreen, isBelowWidgets, isPastFeed,
   } = params;
 
   useLayoutEffect(() => {
@@ -79,8 +81,10 @@ export const useHeader = (params: HeaderParams) => {
   useLayoutEffect(() => {
     const header = document.getElementById('AppHeader');
 
-    if (!enabled || !header || !isBelowWidgets) return;
+    if (!enabled || !header) return;
 
-    header.dataset.videoFeed = isVideoOnScreen ? 'hidden' : 'visible';
-  }, [enabled, isBelowWidgets, isVideoOnScreen]);
+    const isVisible = isPastFeed || (isBelowWidgets && !isVideoOnScreen);
+
+    header.dataset.videoFeed = isVisible ? 'visible' : 'hidden';
+  }, [enabled, isBelowWidgets, isPastFeed, isVideoOnScreen]);
 };

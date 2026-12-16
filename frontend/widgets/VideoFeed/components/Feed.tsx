@@ -4,8 +4,10 @@ import {
 import { useSelector } from 'react-redux';
 import { getModalCount } from '@shopgate/engage/a11y/selectors';
 import { INDEX_PATH } from '@shopgate/engage/core/constants';
-import { useRoute } from '@shopgate/engage/core/hooks';
+import { useAppSelector, useNavigation, useRoute } from '@shopgate/engage/core/hooks';
+import { getRouterStack } from '@shopgate/engage/core/selectors';
 import { makeStyles } from '@shopgate/engage/styles';
+import { IS_ENDLESS, PEEK_HEIGHT } from '../../../constants';
 import { useFeedScroll } from '../hooks/useFeedScroll';
 import { useHeader } from '../hooks/useHeader';
 import Hint from './Hint';
@@ -17,8 +19,6 @@ interface FeedProps {
   videos: FeedVideo[];
 }
 
-const PEEK_HEIGHT = 72;
-
 /** The choices of the customer, kept while the app runs. */
 const preferences = {
   isMuted: true,
@@ -29,6 +29,8 @@ const useStyles = makeStyles({ name: 'VideoFeed' })({
   root: {
     position: 'relative',
     background: '#111',
+    // Covers the fraction of a pixel that stays free when the widgets above end between two pixels.
+    boxShadow: '0 -1px 0 #111',
   },
   tabBarSpace: {
     position: 'absolute',
@@ -50,6 +52,18 @@ const useStyles = makeStyles({ name: 'VideoFeed' })({
     height: `calc(${PEEK_HEIGHT}px + var(--page-content-offset-bottom, 0px))`,
     scrollSnapAlign: 'end',
   },
+  below: {
+    position: 'absolute',
+    top: '100%',
+    left: 0,
+    width: 1,
+    pointerEvents: 'none',
+    visibility: 'hidden',
+    scrollSnapAlign: 'start',
+    // The header is back below the feed, without the search bar, which hides while scrolling down.
+    // One pixel less keeps the end of the video behind it.
+    scrollMarginTop: 'calc(var(--app-bar-height, 0px) - 1px)',
+  },
   slide: {
     position: 'relative',
     height: '100vh',
@@ -60,15 +74,20 @@ const useStyles = makeStyles({ name: 'VideoFeed' })({
 });
 
 /**
- * The endless feed: the list of videos starts again after the last one. Only the video on screen
- * and its neighbours have content, so the feed stays light however far customers scroll.
+ * The feed: unless the setting turns it off, the list of videos starts again after the last one.
+ * Only the video on screen and its neighbours have content, so the feed stays light however far
+ * customers scroll.
  * @returns The feed.
  */
 const Feed = ({ code, videos }: FeedProps) => {
   const { classes, cx } = useStyles();
   const rootRef = useRef<HTMLDivElement>(null);
   const tabBarSpaceRef = useRef<HTMLDivElement>(null);
-  const { visible, pathname } = useRoute();
+  const {
+    id, visible, pathname, state: routeState,
+  } = useRoute();
+  const { pop } = useNavigation();
+  const isFirstPage = useAppSelector(state => getRouterStack(state)[0]?.id === id);
   const isCovered = useSelector(getModalCount) > 0;
   const hasFailedRef = useRef(false);
   const [connectionCount, setConnectionCount] = useState(0);
@@ -76,10 +95,12 @@ const Feed = ({ code, videos }: FeedProps) => {
   const [showCaptions, setShowCaptions] = useState(preferences.showCaptions);
 
   const {
-    activeIndex, isNear, slideCount, slideHeight, feedTop, tabBarSpace, isBelowWidgets,
+    activeIndex, isNear, slideCount, slideHeight, feedTop, belowHeight, tabBarSpace, isBelowWidgets,
+    scrollToWidgetsAbove,
   } = useFeedScroll({
     code,
     videoCount: videos.length,
+    isEndless: IS_ENDLESS,
     enabled: !!visible,
     rootRef,
     tabBarSpaceRef,
@@ -88,8 +109,9 @@ const Feed = ({ code, videos }: FeedProps) => {
   useHeader({
     rootRef,
     enabled: !!visible,
-    isVideoOnScreen: activeIndex >= 0,
+    isVideoOnScreen: activeIndex >= 0 && activeIndex < slideCount,
     isBelowWidgets,
+    isPastFeed: activeIndex >= slideCount,
   });
 
   useLayoutEffect(() => {
@@ -126,6 +148,10 @@ const Feed = ({ code, videos }: FeedProps) => {
     preferences.showCaptions = !preferences.showCaptions;
     setShowCaptions(preferences.showCaptions);
   }, []);
+  // Customers who come from the tab bar leave the page through it as well.
+  const canGoBack = pathname !== INDEX_PATH && !isFirstPage && !routeState?.isFromTabBar;
+  const goBack = canGoBack ? pop : undefined;
+  const close = isBelowWidgets ? scrollToWidgetsAbove : goBack;
   const centerIndex = Math.max(activeIndex, 0);
 
   return (
@@ -173,12 +199,19 @@ const Feed = ({ code, videos }: FeedProps) => {
                 onSoundBlocked={turnSoundOff}
                 onFailed={handleFailure}
                 onToggleCaptions={toggleCaptions}
+                onClose={activeIndex >= 0 ? close : undefined}
               />
             ) : null}
             {index === 0 ? <Hint isVisible={!!visible && activeIndex === 0} /> : null}
           </div>
         );
       })}
+      {belowHeight > 0 ? (
+        <div
+          className={classes.below}
+          style={{ height: `calc(${belowHeight}px + var(--page-content-offset-bottom, 0px))` }}
+        />
+      ) : null}
     </div>
   );
 };

@@ -6,8 +6,8 @@
       "de-de": "Video-Feed"
     },
     "description": {
-      "en-us": "Full-screen videos with products to scroll through. Place it as the last widget of a page.",
-      "de-de": "Videos mit Produkten zum Durchscrollen, bildschirmfüllend. Als letztes Widget einer Seite verwenden."
+      "en-us": "Full-screen videos with products to scroll through. As long as the feed is endless, place it as the last widget of a page.",
+      "de-de": "Videos mit Produkten zum Durchscrollen, bildschirmfüllend. Solange der Feed endlos ist, als letztes Widget einer Seite verwenden."
     },
     "widgetConfigInputs": [
       {
