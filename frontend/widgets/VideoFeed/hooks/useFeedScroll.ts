@@ -5,6 +5,7 @@ import { ViewContext } from '@shopgate/engage/components/View';
 import { UIEvents } from '@shopgate/engage/core/events';
 import { useRoute } from '@shopgate/engage/core/hooks';
 import { SCROLL_TO_FIRST_VIDEO } from '../../../constants';
+import { createFeedSnapping } from '../../../helpers/createFeedSnapping';
 import { getActiveIndex, getSlideCount } from '../../../helpers/getPosition';
 import { getHeightBelow } from '../../../helpers/getHeightBelow';
 import { getOffsetTop } from '../../../helpers/getOffsetTop';
@@ -26,6 +27,8 @@ interface FeedScrollParams {
   rootRef: RefObject<HTMLDivElement>;
   /** Element as high as the space that the tab bar covers. */
   tabBarSpaceRef: RefObject<HTMLDivElement>;
+  /** Element at the place where the page rests when customers have left the feed at its end. */
+  belowRef: RefObject<HTMLDivElement>;
 }
 
 /** The last video on screen by widget, -1 while other widgets were on screen. */
@@ -38,7 +41,7 @@ const positions = new Map<string, number>();
  */
 export const useFeedScroll = (params: FeedScrollParams) => {
   const {
-    code, videoCount, isEndless, enabled, rootRef, tabBarSpaceRef,
+    code, videoCount, isEndless, enabled, rootRef, tabBarSpaceRef, belowRef,
   } = params;
   const { contentRef } = useContext(ViewContext) as unknown as ViewContextValue;
   const { state: routeState } = useRoute() as { state?: { scrollTop?: number } };
@@ -65,6 +68,7 @@ export const useFeedScroll = (params: FeedScrollParams) => {
   const lastIndexRef = useRef(positions.get(code) ?? -1);
   const isRestoredRef = useRef(false);
   const shouldAlignRef = useRef(false);
+  const snappingRef = useRef<ReturnType<typeof createFeedSnapping> | null>(null);
 
   const getScroller = useCallback(() => {
     const element = contentRef?.current;
@@ -79,6 +83,7 @@ export const useFeedScroll = (params: FeedScrollParams) => {
     const { feedTop, slideHeight } = sizeRef.current;
 
     if (scroller) {
+      snappingRef.current?.release();
       scroller.scrollTop = feedTop + index * slideHeight;
     }
   }, [getScroller]);
@@ -87,11 +92,17 @@ export const useFeedScroll = (params: FeedScrollParams) => {
     const scroller = getScroller();
     const { feedTop, peekHeight } = sizeRef.current;
 
-    scroller?.scrollTo({
-      top: feedTop + peekHeight - scroller.clientHeight,
-      // From later videos the way back would rush through all the others.
-      behavior: activeIndexRef.current > 0 ? 'auto' : 'smooth',
-    });
+    if (!scroller) return;
+
+    const top = Math.max(0, feedTop + peekHeight - scroller.clientHeight);
+
+    // From later videos the way back would rush through all the others.
+    if (activeIndexRef.current > 0) {
+      snappingRef.current?.release();
+      scroller.scrollTop = top;
+    } else {
+      snappingRef.current?.scrollTo(top);
+    }
   }, [getScroller]);
 
   const measure = useCallback(() => {
@@ -134,6 +145,32 @@ export const useFeedScroll = (params: FeedScrollParams) => {
     }
   }, [contentRef, getScroller, isBehindTabBar, isEndless, rootRef, tabBarSpaceRef, videoCount]);
 
+  const getEdges = useCallback(() => {
+    const scroller = getScroller();
+    const {
+      feedTop, slideHeight, belowHeight, peekHeight, tabBarSpace,
+    } = sizeRef.current;
+
+    // While the widgets above are still loading, the first video is at the top of the page.
+    const isLoading = !scroller || !slideHeight
+      || (scroller.scrollTop <= 0 && hasWidgetsAbove(rootRef.current));
+
+    if (isLoading) return null;
+
+    const belowTop = feedTop + (belowRef.current?.offsetTop ?? 0);
+    // The end of the page moves with a tab bar that hides on scroll. That must not move the page.
+    const pageEnd = scroller.scrollHeight - scroller.clientHeight
+      - (hideOnScroll ? tabBarSpace : 0);
+
+    return {
+      firstVideo: feedTop,
+      lastVideo: isEndless ? Infinity : feedTop + (videoCount - 1) * slideHeight,
+      slideHeight,
+      restAbove: Math.max(0, feedTop + peekHeight - scroller.clientHeight),
+      restBelow: belowHeight > 0 ? Math.min(belowTop, pageEnd) : Infinity,
+    };
+  }, [belowRef, getScroller, hideOnScroll, isEndless, rootRef, videoCount]);
+
   const track = useCallback(() => {
     const scroller = getScroller();
 
@@ -146,7 +183,6 @@ export const useFeedScroll = (params: FeedScrollParams) => {
     // Low widgets below the feed can't push the last video out of the screen.
     const isAtPageEnd = belowHeight > 0
       && scroller.scrollTop >= scroller.scrollHeight - scroller.clientHeight - 1;
-    const canSnap = !isAtPageTop || !hasWidgetsAbove(rootRef.current);
     const position = isAtPageTop && isBelowWidgets ? -1 : getActiveIndex({
       scrollTop: scroller.scrollTop,
       feedTop,
@@ -154,10 +190,8 @@ export const useFeedScroll = (params: FeedScrollParams) => {
     });
     const index = isAtPageEnd ? Math.max(position, videoCount) : position;
 
-    const isFeedNear = slideHeight > 0 && scroller.scrollTop > feedTop - slideHeight * 2;
-
-    setIsNear(isFeedNear);
-    scroller.style.scrollSnapType = isFeedNear && canSnap ? 'y mandatory' : '';
+    setIsNear(slideHeight > 0 && scroller.scrollTop > feedTop - slideHeight * 2);
+    snappingRef.current?.update();
 
     if (index !== activeIndexRef.current) {
       activeIndexRef.current = index;
@@ -165,7 +199,7 @@ export const useFeedScroll = (params: FeedScrollParams) => {
       setActiveIndex(index);
       setSlideCount(count => Math.max(count, getSlideCount(index, videoCount)));
     }
-  }, [code, getScroller, rootRef, videoCount]);
+  }, [code, getScroller, videoCount]);
 
   useLayoutEffect(() => {
     const target = contentRef?.current;
@@ -178,23 +212,46 @@ export const useFeedScroll = (params: FeedScrollParams) => {
       measure();
       track();
     };
+    const snapping = createFeedSnapping({
+      scroller,
+      getEdges,
+    });
+    const handleScroll = () => {
+      update();
+      snapping.handleScroll();
+    };
     const observer = new ResizeObserver(update);
     const scrollToFirst = () => scrollToVideo(0);
+    const listeners = {
+      scroll: handleScroll,
+      touchstart: snapping.handleTouchStart,
+      touchend: snapping.handleTouchEnd,
+      touchcancel: snapping.handleTouchEnd,
+    } as unknown as Record<string, EventListener>;
 
+    snappingRef.current = snapping;
     update();
-    target.addEventListener('scroll', update, { passive: true });
+    Object.entries(listeners).forEach(([name, listener]) => {
+      target.addEventListener(name, listener, { passive: true });
+    });
     observer.observe(scroller);
     if (widgets) observer.observe(widgets);
     if (tabBarSpaceRef.current) observer.observe(tabBarSpaceRef.current);
     UIEvents.addListener(SCROLL_TO_FIRST_VIDEO, scrollToFirst);
 
     return () => {
-      scroller.style.scrollSnapType = '';
-      target.removeEventListener('scroll', update);
+      snapping.stop();
+      snappingRef.current = null;
+      Object.entries(listeners).forEach(([name, listener]) => {
+        target.removeEventListener(name, listener);
+      });
       observer.disconnect();
       UIEvents.removeListener(SCROLL_TO_FIRST_VIDEO, scrollToFirst);
     };
-  }, [contentRef, enabled, getScroller, measure, rootRef, scrollToVideo, tabBarSpaceRef, track]);
+  }, [
+    contentRef, enabled, getEdges, getScroller, measure, rootRef, scrollToVideo, tabBarSpaceRef,
+    track,
+  ]);
 
   const { slideHeight } = size;
 

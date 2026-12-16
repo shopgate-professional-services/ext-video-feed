@@ -36,6 +36,7 @@ let activeIndex: number;
 const Page = ({ code, isEndless }: { code: string; isEndless: boolean }) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const tabBarSpaceRef = useRef<HTMLDivElement>(null);
+  const belowRef = useRef<HTMLDivElement>(null);
 
   ({ activeIndex } = useFeedScroll({
     code,
@@ -44,6 +45,7 @@ const Page = ({ code, isEndless }: { code: string; isEndless: boolean }) => {
     enabled: true,
     rootRef,
     tabBarSpaceRef,
+    belowRef,
   }));
 
   return <div ref={rootRef}><div ref={tabBarSpaceRef} /></div>;

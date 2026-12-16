@@ -13,6 +13,7 @@ const onBlocked = jest.fn();
 const onSoundBlocked = jest.fn();
 const onFailed = jest.fn();
 const play = jest.fn();
+const onProgress = jest.fn();
 
 /**
  * Creates the video.
@@ -28,6 +29,7 @@ const getPlayer = (isMuted: boolean, isActive = true) => (
     isMuted={isMuted}
     isPreloaded
     onTimeUpdate={jest.fn()}
+    onProgress={onProgress}
     onBlocked={onBlocked}
     onSoundBlocked={onSoundBlocked}
     onFailed={onFailed}
@@ -138,5 +140,28 @@ describe('<VideoPlayer />', () => {
 
     reportRatio([{ intersectionRatio: 0 }]);
     expect(video.currentTime).toBe(0);
+  });
+
+  it('reports the progress in every frame while it plays, not only with the events of the video', async () => {
+    const { video, rerender } = await renderPlayer(true);
+    const nextFrames = () => act(async () => {
+      await new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      });
+    });
+
+    Object.defineProperty(video, 'duration', { value: 10 });
+    video.currentTime = 2;
+    await nextFrames();
+    expect(onProgress).toHaveBeenLastCalledWith(0.2);
+
+    video.currentTime = 2.5;
+    await nextFrames();
+    expect(onProgress).toHaveBeenLastCalledWith(0.25);
+
+    await act(async () => rerender(getPlayer(true, false)));
+    onProgress.mockClear();
+    await nextFrames();
+    expect(onProgress).not.toHaveBeenCalled();
   });
 });

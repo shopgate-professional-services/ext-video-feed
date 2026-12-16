@@ -13,7 +13,7 @@ const getTabBarHeight = () => {
 /**
  * Calculates how far the first video reaches into the screen below other widgets. The tab bar
  * always counts with its full height: if the result changed while it hides on scroll, the page
- * would snap to a new position, which shows or hides the tab bar again, without an end.
+ * would move to a new position, which shows or hides the tab bar again, without an end.
  * @param tabBarSpace The space that the tab bar covers at the moment.
  * @returns The height in pixels.
  */

@@ -18,6 +18,8 @@ interface VideoPlayerProps {
   /** Whether the browser may load the video before it is on screen. */
   isPreloaded: boolean;
   onTimeUpdate: (time: number, duration: number) => void;
+  /** Gets the played part of the video from 0 to 1, in every frame while it plays. */
+  onProgress: (progress: number) => void;
   /** The device refuses to start the video without a tap. */
   onBlocked: () => void;
   /** The device refuses to play the video with sound without a tap. */
@@ -58,6 +60,7 @@ const VideoPlayer = ({
   isMuted,
   isPreloaded,
   onTimeUpdate,
+  onProgress,
   onBlocked,
   onSoundBlocked,
   onFailed,
@@ -98,6 +101,23 @@ const VideoPlayer = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPlaying, src]);
+
+  const reportProgress = useCallback(() => {
+    const { currentTime, duration } = videoRef.current ?? {};
+
+    if (duration) onProgress((currentTime ?? 0) / duration);
+  }, [onProgress]);
+
+  useEffect(() => {
+    if (!isPlaying) return undefined;
+
+    let frame = requestAnimationFrame(function step() {
+      reportProgress();
+      frame = requestAnimationFrame(step);
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [isPlaying, reportProgress]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -155,6 +175,7 @@ const VideoPlayer = ({
       onTimeUpdate={({ currentTarget: { currentTime, duration } }) => {
         if (currentTime > 0) setHasPicture(true);
         onTimeUpdate(currentTime, duration);
+        reportProgress();
       }}
     >
       <track kind="captions" />

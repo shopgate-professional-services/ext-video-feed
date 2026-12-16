@@ -307,11 +307,11 @@ const Slide = ({
   const handleTimeUpdate = useCallback((time: number, duration: number) => {
     trackProgress(time, duration);
     setCaption(cues.find(({ start, end }) => time >= start && time < end)?.text ?? '');
-
-    if (progressRef.current && duration) {
-      progressRef.current.style.transform = `scaleX(${time / duration})`;
-    }
   }, [cues, trackProgress]);
+
+  const handleProgress = useCallback((progress: number) => {
+    if (progressRef.current) progressRef.current.style.transform = `scaleX(${progress})`;
+  }, []);
 
   const openProduct = useCallback((product: FeedProduct, method: 'tap' | 'swipe' | 'cart') => {
     trackVideoFeed('video_feed_product_open', activeVideo, {
@@ -403,6 +403,7 @@ const Slide = ({
           isMuted={isMuted}
           isPreloaded={isActive || isNext}
           onTimeUpdate={handleTimeUpdate}
+          onProgress={handleProgress}
           onBlocked={() => setIsPaused(true)}
           onSoundBlocked={onSoundBlocked}
           onFailed={() => {

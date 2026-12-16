@@ -38,31 +38,20 @@ const useStyles = makeStyles({ name: 'VideoFeed' })({
     height: 'var(--page-content-offset-bottom, 0px)',
     visibility: 'hidden',
   },
+  // The page can also rest anywhere above and below the feed. Without these two, the snapping keeps
+  // it at the feed when the app scrolls back to the top.
   above: {
     position: 'absolute',
-    left: 0,
-    width: 1,
-    pointerEvents: 'none',
     visibility: 'hidden',
-  },
-  aboveStart: {
     scrollSnapAlign: 'start',
-  },
-  aboveEnd: {
-    top: 0,
-    scrollSnapAlign: 'end',
   },
   below: {
     position: 'absolute',
-    top: '100%',
-    left: 0,
-    width: 1,
-    pointerEvents: 'none',
-    visibility: 'hidden',
-    scrollSnapAlign: 'start',
     // The header is back below the feed, without the search bar, which hides while scrolling down.
     // One pixel less keeps the end of the video behind it.
-    scrollMarginTop: 'calc(var(--app-bar-height, 0px) - 1px)',
+    top: 'calc(100% - var(--app-bar-height, 0px) + 1px)',
+    visibility: 'hidden',
+    scrollSnapAlign: 'start',
   },
   slide: {
     position: 'relative',
@@ -83,6 +72,7 @@ const Feed = ({ code, videos, isEndless }: FeedProps) => {
   const { classes, cx } = useStyles();
   const rootRef = useRef<HTMLDivElement>(null);
   const tabBarSpaceRef = useRef<HTMLDivElement>(null);
+  const belowRef = useRef<HTMLDivElement>(null);
   const {
     id, visible, pathname, state: routeState,
   } = useRoute();
@@ -95,8 +85,8 @@ const Feed = ({ code, videos, isEndless }: FeedProps) => {
   const [showCaptions, setShowCaptions] = useState(preferences.showCaptions);
 
   const {
-    activeIndex, isNear, slideCount, slideHeight, feedTop, belowHeight, peekHeight, tabBarSpace,
-    isBelowWidgets, scrollToWidgetsAbove,
+    activeIndex, isNear, slideCount, slideHeight, feedTop, belowHeight, tabBarSpace, isBelowWidgets,
+    scrollToWidgetsAbove,
   } = useFeedScroll({
     code,
     videoCount: videos.length,
@@ -104,6 +94,7 @@ const Feed = ({ code, videos, isEndless }: FeedProps) => {
     enabled: !!visible,
     rootRef,
     tabBarSpaceRef,
+    belowRef,
   });
 
   useHeader({
@@ -158,16 +149,16 @@ const Feed = ({ code, videos, isEndless }: FeedProps) => {
     <div ref={rootRef} className={cx(classes.root, 'video-feed')}>
       <div ref={tabBarSpaceRef} className={classes.tabBarSpace} />
       {feedTop > 0 ? (
-        <>
-          <div
-            className={cx(classes.above, classes.aboveStart)}
-            style={{
-              top: -feedTop,
-              height: feedTop,
-            }}
-          />
-          <div className={cx(classes.above, classes.aboveEnd)} style={{ height: peekHeight }} />
-        </>
+        <div
+          className={classes.above}
+          style={{
+            top: -feedTop,
+            height: feedTop,
+          }}
+        />
+      ) : null}
+      {belowHeight > 0 ? (
+        <div ref={belowRef} className={classes.below} style={{ height: belowHeight }} />
       ) : null}
       {Array.from({ length: slideCount }, (_, index) => {
         const videoIndex = index % videos.length;
@@ -206,12 +197,6 @@ const Feed = ({ code, videos, isEndless }: FeedProps) => {
           </div>
         );
       })}
-      {belowHeight > 0 ? (
-        <div
-          className={classes.below}
-          style={{ height: `calc(${belowHeight}px + var(--page-content-offset-bottom, 0px))` }}
-        />
-      ) : null}
     </div>
   );
 };
