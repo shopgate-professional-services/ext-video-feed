@@ -1,0 +1,20 @@
+{
+  "videoFeed": {
+    "tab": "Videa",
+    "swipe_hint": "Přejetí nahoru: další video\nPřejetí doprava: přidat do oblíbených\nPřejetí doleva: produkt",
+    "save": "Oblíbené",
+    "product": "Produkt",
+    "saved": "Přidáno do oblíbených",
+    "already_saved": "Už je v oblíbených",
+    "not_saved": "Přidání do oblíbených se nezdařilo",
+    "undo": "Vrátit zpět",
+    "play": "Přehrát video",
+    "pause": "Pozastavit video",
+    "close": "Zavřít videa",
+    "sound_on": "Zapnout zvuk",
+    "sound_off": "Vypnout zvuk",
+    "captions_on": "Zobrazit titulky",
+    "captions_off": "Skrýt titulky",
+    "sold_out": "Vyprodáno"
+  }
+}

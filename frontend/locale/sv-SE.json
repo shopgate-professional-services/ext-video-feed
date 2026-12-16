@@ -1,0 +1,20 @@
+{
+  "videoFeed": {
+    "tab": "Videor",
+    "swipe_hint": "Svep uppåt: nästa video\nSvep åt höger: spara som favorit\nSvep åt vänster: produkt",
+    "save": "Spara",
+    "product": "Produkt",
+    "saved": "Tillagd i favoritlistan",
+    "already_saved": "Finns redan i favoritlistan",
+    "not_saved": "Det gick inte att lägga till i favoritlistan",
+    "undo": "Ångra",
+    "play": "Spela upp video",
+    "pause": "Pausa video",
+    "close": "Stäng videor",
+    "sound_on": "Slå på ljudet",
+    "sound_off": "Stäng av ljudet",
+    "captions_on": "Visa undertexter",
+    "captions_off": "Dölj undertexter",
+    "sold_out": "Slutsåld"
+  }
+}

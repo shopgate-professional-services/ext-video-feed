@@ -1,0 +1,20 @@
+{
+  "videoFeed": {
+    "tab": "Videoclipuri",
+    "swipe_hint": "Glisați în sus: videoclipul următor\nGlisați la dreapta: adăugați la favorite\nGlisați la stânga: produs",
+    "save": "Favorite",
+    "product": "Produs",
+    "saved": "Adăugat la favorite",
+    "already_saved": "Este deja la favorite",
+    "not_saved": "Adăugarea la favorite nu a reușit",
+    "undo": "Anulați",
+    "play": "Redați videoclipul",
+    "pause": "Întrerupeți videoclipul",
+    "close": "Închideți videoclipurile",
+    "sound_on": "Activați sunetul",
+    "sound_off": "Dezactivați sunetul",
+    "captions_on": "Afișați subtitrările",
+    "captions_off": "Ascundeți subtitrările",
+    "sold_out": "Stoc epuizat"
+  }
+}

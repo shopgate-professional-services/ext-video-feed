@@ -1,0 +1,20 @@
+{
+  "videoFeed": {
+    "tab": "Vídeos",
+    "swipe_hint": "Deslizar para cima: vídeo seguinte\nDeslizar para a direita: adicionar aos favoritos\nDeslizar para a esquerda: produto",
+    "save": "Favoritos",
+    "product": "Produto",
+    "saved": "Adicionado aos favoritos",
+    "already_saved": "Já está nos favoritos",
+    "not_saved": "Não foi possível adicionar aos favoritos",
+    "undo": "Desfazer",
+    "play": "Reproduzir vídeo",
+    "pause": "Colocar vídeo em pausa",
+    "close": "Fechar os vídeos",
+    "sound_on": "Ativar som",
+    "sound_off": "Desativar som",
+    "captions_on": "Mostrar legendas",
+    "captions_off": "Ocultar legendas",
+    "sold_out": "Esgotado"
+  }
+}

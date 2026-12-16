@@ -1,0 +1,20 @@
+{
+  "videoFeed": {
+    "tab": "Videos",
+    "swipe_hint": "Swipe up: next video\nSwipe right: save\nSwipe left: product",
+    "save": "Save",
+    "product": "Product",
+    "saved": "Saved",
+    "already_saved": "Already in your favorites",
+    "not_saved": "Saving did not work",
+    "undo": "Undo",
+    "play": "Play video",
+    "pause": "Pause video",
+    "close": "Close videos",
+    "sound_on": "Turn sound on",
+    "sound_off": "Turn sound off",
+    "captions_on": "Show captions",
+    "captions_off": "Hide captions",
+    "sold_out": "Sold out"
+  }
+}

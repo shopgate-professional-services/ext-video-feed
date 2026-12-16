@@ -1,0 +1,20 @@
+{
+  "videoFeed": {
+    "tab": "Videos",
+    "swipe_hint": "Nach oben wischen: nächstes Video\nNach rechts wischen: merken\nNach links wischen: Produkt",
+    "save": "Merken",
+    "product": "Produkt",
+    "saved": "Gemerkt",
+    "already_saved": "Ist schon auf der Merkliste",
+    "not_saved": "Merken hat nicht geklappt",
+    "undo": "Rückgängig",
+    "play": "Video abspielen",
+    "pause": "Video anhalten",
+    "close": "Videos schließen",
+    "sound_on": "Ton einschalten",
+    "sound_off": "Ton ausschalten",
+    "captions_on": "Untertitel einblenden",
+    "captions_off": "Untertitel ausblenden",
+    "sold_out": "Ausverkauft"
+  }
+}
